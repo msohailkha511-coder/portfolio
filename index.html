@@ -1134,8 +1134,6 @@ var SKILLS = [{"id": "build", "t": ["Build", "بنانا", "Construire", "Costru
     tabs.build.addEventListener("click", function () { show("build"); });
     tabs.grow.addEventListener("click", function () { show("grow"); });
     [tabs.build, tabs.grow].forEach(function (b) { b.addEventListener("keydown", function (e) { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { var k = b === tabs.build ? "grow" : "build"; show(k); tabs[k].focus(); } }); });
-    var auto = setInterval(function () { show(cur === "build" ? "grow" : "build"); }, 7000);
-    [tabs.build, tabs.grow].forEach(function (b) { b.addEventListener("click", function () { clearInterval(auto); }); });
     hooks.push(function () { caption.textContent = capText(cur); });
   })();
 
@@ -1251,7 +1249,15 @@ var SKILLS = [{"id": "build", "t": ["Build", "بنانا", "Construire", "Costru
     $("[data-open-cv]").forEach(function (b) { b.addEventListener("click", open); });
     closeBtn.addEventListener("click", close);
     m.addEventListener("click", function (e) { if (e.target === m) close(); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !m.hidden) close(); });
+    document.addEventListener("keydown", function (e) {
+      if (m.hidden) return;
+      if (e.key === "Escape") { close(); return; }
+      if (e.key !== "Tab") return;
+      var focusable = $("a[href], button:not([disabled])", m);
+      var first = focusable[0], lastItem = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastItem.focus(); }
+      if (!e.shiftKey && document.activeElement === lastItem) { e.preventDefault(); first.focus(); }
+    });
   })();
 
   /* ---- Reveal, spotlight, tilt, magnet, active nav, marquee ---- */
